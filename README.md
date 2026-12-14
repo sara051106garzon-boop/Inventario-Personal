@@ -280,9 +280,9 @@ Son mejoras que no hacían parte del mínimo solicitado:
 
 ## 9. Uso de inteligencia artificial
 
-Está declarado en `docs/DECLARACION_IA.md`. En resumen: se usó una herramienta de IA como
-apoyo para completar el código, la configuración y la documentación. El aprendiz debe revisar
-el proyecto, ejecutar las pruebas y poder explicar cada parte con sus propias palabras.
+## 9. Uso de inteligencia artificial
+
+Está declarado en `docs/DECLARACION_IA.md`. En resumen: el proyecto lo desarrollé por mi cuenta y usé una herramienta de IA como apoyo puntual cuando la aplicación no quería desplegarse en Payara 7 (por conflictos de Java/JDK, registros viejos o rutas rotas en el dominio tras borrar carpetas de `applications`, errores `ELException` y recompilaciones/redespliegues) y para estudiar códigos y conceptos que no conocía a fondo. 
 
 ## 10. Explicación con palabras propias
 

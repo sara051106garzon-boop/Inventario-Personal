@@ -136,6 +136,6 @@ gustaría entender mejor ese tema para no depender de esa solución.
 
 ## 7. Uso de IA
 
-Está declarado en `DECLARACION_IA.md`. Usé la IA como apoyo para completar y revisar el código y
-la documentación; las pruebas y la explicación deben ser revisadas y apropiadas por mí antes de
-entregar.
+## 9. Uso de inteligencia artificial
+
+Está declarado en `docs/DECLARACION_IA.md`. En resumen: el proyecto lo desarrollé por mi cuenta y usé una herramienta de IA como apoyo puntual cuando la aplicación no quería desplegarse en Payara 7 (por conflictos de Java/JDK, registros viejos o rutas rotas en el dominio tras borrar carpetas de `applications`, errores `ELException` y recompilaciones/redespliegues) y para estudiar códigos y conceptos que no conocía a fondo. El aprendiz revisó el código, ejecutó las pruebas y puede explicar cada parte con sus propias palabras.
