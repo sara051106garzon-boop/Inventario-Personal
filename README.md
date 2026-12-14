@@ -47,14 +47,14 @@ MySQL 8, HTML, CSS y JavaScript**.
 
 | Tecnología | Versión / uso |
 |---|---|
-| Java | 17 |
+| Java | 21 |
 | Jakarta EE | 10 |
 | JSF (Mojarra) | 4.0 |
 | PrimeFaces | 14.0.0 |
 | JPA | 3.1 |
 | Hibernate | 6.4.4.Final |
 | MySQL | 8.0 |
-| Payara Server | 7 (Jakarta EE 10) |
+| Payara Server | 7.2026.12 (Jakarta EE 10) |
 | Maven | 3.9 o superior |
 
 ---
@@ -156,10 +156,12 @@ Si el usuario o la contraseña de MySQL son diferentes, se cambian allí.
 
 ### Requisitos
 
-- JDK 17 (Payara 7 trabaja con Java 11 o 17; el proyecto está compilado para 17).
+- JDK 21 (`C:\Program Files\Java\jdk-21.0.12.1`) para compilar con Maven y ejecutar
+  Payara Server 7.2026.12. Con JDK 17, Payara falla con `UnsupportedClassVersionError`
+  (versión de clase 65.0).
 - Maven.
 - MySQL 8 en el puerto 3306.
-- Payara Server 7 (o cualquier servidor Jakarta EE 10 con JSF 4).
+- Payara Server 7.2026.12 (o cualquier servidor Jakarta EE 10 con JSF 4).
 
 ### Paso 1: crear la base de datos
 
@@ -168,9 +170,14 @@ Ver la sección 4.
 ### Paso 2: compilar
 
 ```powershell
+$env:JAVA_HOME = "C:\Program Files\Java\jdk-21.0.12.1"
+$env:Path = "$env:JAVA_HOME\bin;$env:Path"
 cd C:\dev\inventario-personal
 mvn clean package
 ```
+
+Verifica con `mvn -version` que Maven esté usando Java 21. El `pom.xml` fija
+`maven.compiler.release = 21`.
 
 El archivo generado es:
 
@@ -180,12 +187,38 @@ target/inventario-personal.war
 
 ### Paso 3: iniciar Payara
 
-En PowerShell, usando JDK 17:
+Abre PowerShell y revisa primero si los puertos 8080 (aplicación) y 4848 (administración) ya
+están en escucha:
 
 ```powershell
-$env:JAVA_HOME = "C:\Program Files\Eclipse Adoptium\jdk-17.0.12.7-hotspot"
-& "C:\payara-7.2026.12\payara7\glassfish\bin\asadmin.bat" start-domain
+Get-NetTCPConnection -LocalPort 8080,4848 -State Listen -ErrorAction SilentlyContinue | Select-Object LocalAddress, LocalPort, State, OwningProcess
 ```
+
+**Si ambos puertos muestran un proceso en `Listen`**, el dominio ya arrancó antes: **omite
+`start-domain domain1`** y pasa directamente al Paso 4. Antes de desplegar, configura JDK 21
+en esa misma sesión de PowerShell.
+
+**Si no hay filas**, configura JDK 21 y arranca `domain1` (Payara 7.2026.12 no arranca con JDK 17):
+
+```powershell
+$env:JAVA_HOME = "C:\Program Files\Java\jdk-21.0.12.1"
+$env:Path = "$env:JAVA_HOME\bin;$env:Path"
+& "C:\payara-7.2026.12\payara7\glassfish\bin\asadmin.bat" start-domain domain1
+```
+
+Si solo uno de los dos puertos está en escucha, o el proceso no responde, no arranques otra
+instancia: revisa el `OwningProcess` y aplica la contingencia de las secciones 11.1 y 11.2.
+
+Anteponer `$env:JAVA_HOME\bin` al `Path` garantiza que `asadmin` use el mismo `java` que se
+configuró. Verifica con `java -version`: debe mostrar `21.0.12.1`.
+
+Cuando termine el arranque, confirma que el dominio quedó arriba con
+`asadmin.bat list-domains` (debe responder `domain1 running`) o abriendo la aplicación en el
+navegador. El arranque puede tardar alrededor de 20 a 30 segundos.
+
+Si aparece `UnsupportedClassVersionError` con `class file version 65.0`, se está usando un JDK
+anterior (por ejemplo, JDK 17). Cierra esa sesión de PowerShell, vuelve a configurar
+`JAVA_HOME` con la ruta de JDK 21 y arranca de nuevo.
 
 ### Paso 4: desplegar
 
@@ -194,6 +227,9 @@ $env:JAVA_HOME = "C:\Program Files\Eclipse Adoptium\jdk-17.0.12.7-hotspot"
 ```
 
 Si la aplicación ya estaba desplegada, `--force=true` la reemplaza.
+
+Ejecuta este comando en la misma sesión de PowerShell del paso 3, porque `asadmin` usa el
+`JAVA_HOME` que se configuró allí.
 
 ### Paso 5: abrir la aplicación
 
@@ -204,6 +240,9 @@ http://localhost:8080/inventario-personal/
 ### Otros comandos útiles
 
 ```powershell
+# Ver el estado del dominio
+& "C:\payara-7.2026.12\payara7\glassfish\bin\asadmin.bat" list-domains
+
 # Ver aplicaciones desplegadas
 & "C:\payara-7.2026.12\payara7\glassfish\bin\asadmin.bat" list-applications
 
@@ -211,7 +250,7 @@ http://localhost:8080/inventario-personal/
 & "C:\payara-7.2026.12\payara7\glassfish\bin\asadmin.bat" undeploy inventario-personal
 
 # Detener Payara
-& "C:\payara-7.2026.12\payara7\glassfish\bin\asadmin.bat" stop-domain
+& "C:\payara-7.2026.12\payara7\glassfish\bin\asadmin.bat" stop-domain domain1
 ```
 
 ---
@@ -255,7 +294,7 @@ Todas estas pruebas se ejecutaron en el navegador con la aplicación desplegada:
 6. **`@ViewScoped` + `@Named`.** El bean vive mientras se está en la página y se integra con CDI.
 7. **DAO con `RESOURCE_LOCAL`.** La aplicación abre y cierra sus propios `EntityManager` y
    maneja transacciones en el DAO. No requiere configurar un pool JTA en Payara.
-8. **Mejora de bytecode de Hibernate desactivada.** Payara 7 y Hibernate 6.4 tienen un conflicto
+8. **Mejora de bytecode de Hibernate desactivada.** Payara 7.2026.12 y Hibernate 6.4 tienen un conflicto
    de classloader con el transformador de mejora. Como el proyecto no la necesita, se desactiva
    en `persistence.xml` con `hibernate.enhancer.enable* = false`.
 9. **`hibernate.hbm2ddl.auto = none`.** El esquema se crea con el script SQL. Así Hibernate no
@@ -280,9 +319,15 @@ Son mejoras que no hacían parte del mínimo solicitado:
 
 ## 9. Uso de inteligencia artificial
 
-## 9. Uso de inteligencia artificial
-
-Está declarado en `docs/DECLARACION_IA.md`. En resumen: el proyecto lo desarrollé por mi cuenta y usé una herramienta de IA como apoyo puntual cuando la aplicación no quería desplegarse en Payara 7 (por conflictos de Java/JDK, registros viejos o rutas rotas en el dominio tras borrar carpetas de `applications`, errores `ELException` y recompilaciones/redespliegues) y para estudiar códigos y conceptos que no conocía a fondo. 
+Está declarado en `docs/DECLARACION_IA.md`. En resumen: el proyecto lo desarrollé por mi cuenta,
+pero las herramientas y el flujo de despliegue eran nuevos para mí, así que me apoyé en la IA
+para construir el paso a paso del despliegue y entender conceptos y configuraciones que no
+conocía a fondo hasta lograr desplegar en Payara Server 7.2026.12 con MySQL 8.0. En una etapa
+posterior, cuando Payara no quería iniciar, OpenCode me ayudó a diagnosticar y resolver
+conflictos del entorno (JDK 21 frente a JDK 17, procesos anteriores ocupando los puertos
+8080/4848 con archivos `pid` desactualizados, `BindException`, tiempos de espera de `asadmin`),
+además de actualizar y ordenar la documentación del proyecto. La IA fue apoyo de aprendizaje y
+resolución de bloqueos, sin restar autoría al desarrollo de la aplicación.
 
 ## 10. Explicación con palabras propias
 
@@ -300,5 +345,84 @@ propias, con ejemplos tomados de este proyecto.
 | La tabla no existe | Ejecutar el script SQL; Hibernate no crea el esquema. |
 | `ClassCircularityError` con Hibernate | Mantener las propiedades `hibernate.enhancer.enable*` en `false`. |
 | La foto da error `Data too long for column 'foto'` | Verificar que la columna sea `LONGBLOB` y que `hbm2ddl.auto` sea `none`. |
+| `UnsupportedClassVersionError` / `class file version 65.0` | Payara se está iniciando con un JDK anterior. Configurar `JAVA_HOME` con JDK 21 y anteponer `$env:JAVA_HOME\bin` al `Path` (ver paso 3). |
+| `java.net.BindException: Cannot bind to requested socket address /0.0.0.0:8080` | El puerto 8080 ya está en uso. Revisarlo y liberarlo con los comandos de la sección 11.1. |
+| `No response from the Domain Administration Server (domain1) after 600 seconds` | `asadmin` no pudo comunicarse con el dominio. Intentar `stop-domain domain1`; si el `pid` está desactualizado y 8080/4848 siguen en `Listen`, usar `Stop-Process -Id <PID> -Force`, reintentar `start-domain domain1` y, si vuelve a fallar, revisar las últimas 30 líneas del log (sección 11.2). |
 | Error 404 | La ruta incluye el nombre del proyecto: `/inventario-personal/`. |
-| El puerto 8080 está ocupado | Detener el otro servidor o cambiar el puerto de Payara. |
+
+### 11.1 Liberar el puerto 8080 en PowerShell
+
+Si al iniciar Payara aparece:
+
+```
+java.net.BindException: Cannot bind to requested socket address /0.0.0.0:8080
+```
+
+el puerto 8080 ya está siendo usado (por otra instancia de Payara, Tomcat u otro proceso).
+
+```powershell
+$env:JAVA_HOME = "C:\Program Files\Java\jdk-21.0.12.1"
+$env:Path = "$env:JAVA_HOME\bin;$env:Path"
+
+# 1. Ver qué proceso está escuchando en el puerto 8080
+Get-NetTCPConnection -LocalPort 8080 -State Listen -ErrorAction SilentlyContinue
+
+# 2. Ver el proceso dueño (usa el PID que aparece en OwningProcess)
+Get-Process -Id <PID>
+
+# 3. Liberar el puerto
+#    Opción A: detener el dominio de Payara
+& "C:\payara-7.2026.12\payara7\glassfish\bin\asadmin.bat" stop-domain domain1
+
+#    Opción B: si stop-domain dice que el dominio no está corriendo pero los
+#    puertos siguen ocupados, terminar el proceso dueño
+Stop-Process -Id <PID> -Force
+
+# 4. Volver a iniciar Payara
+& "C:\payara-7.2026.12\payara7\glassfish\bin\asadmin.bat" start-domain domain1
+```
+
+Después de liberar el puerto, la aplicación queda disponible en
+`http://localhost:8080/inventario-personal/`.
+
+### 11.2 `No response from the Domain Administration Server (domain1) after 600 seconds`
+
+Este mensaje aparece cuando `asadmin` no logra comunicarse con el dominio después de esperar.
+En este proyecto ocurrió porque una instancia anterior de Payara seguía ocupando los puertos
+8080 y 4848, aunque `list-domains` decía `domain1 not running` por un archivo `pid`
+desactualizado. Pasos para recuperar el dominio:
+
+```powershell
+$env:JAVA_HOME = "C:\Program Files\Java\jdk-21.0.12.1"
+$env:Path = "$env:JAVA_HOME\bin;$env:Path"
+
+# 1. Ver qué procesos ocupan los puertos del servidor
+Get-NetTCPConnection -LocalPort 8080,4848 -State Listen -ErrorAction SilentlyContinue
+
+# 2. Ver los procesos java y sus líneas de comando
+Get-Process -Name java
+Get-CimInstance Win32_Process -Filter "Name='java.exe'" |
+    Select-Object ProcessId, CommandLine
+
+# 3. Intentar detener la instancia anterior
+& "C:\payara-7.2026.12\payara7\glassfish\bin\asadmin.bat" stop-domain domain1
+
+# Si stop-domain falla porque el pid está desactualizado y los puertos siguen en Listen,
+# terminar el proceso dueño de los puertos
+Stop-Process -Id <PID> -Force
+
+# 4. Confirmar que los puertos quedaron libres (no debe devolver salida)
+Get-NetTCPConnection -LocalPort 8080,4848 -State Listen -ErrorAction SilentlyContinue
+
+# 5. Volver a intentar el arranque con JDK 21
+& "C:\payara-7.2026.12\payara7\glassfish\bin\asadmin.bat" start-domain domain1
+
+# 6. Si start-domain vuelve a fallar, revisar las últimas 30 líneas del log
+Get-Content "C:\payara-7.2026.12\payara7\glassfish\domains\domain1\logs\server.log" -Tail 30
+```
+
+Si `start-domain` vuelve a fallar, revisa la causa en las últimas líneas del log con el comando
+del paso 6.
+
+No ejecutes varios `start-domain` al mismo tiempo: el primero que toma el puerto 8080 deja a
+los demás con `BindException`.

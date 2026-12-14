@@ -134,8 +134,69 @@ error de classloader con la mejora de bytecode (`ClassCircularityError`). Lo res
 error y desactivando esa mejora en `persistence.xml`, porque la aplicación no la necesita. Me
 gustaría entender mejor ese tema para no depender de esa solución.
 
-## 7. Uso de IA
+## 7. Entorno de ejecución
 
-## 9. Uso de inteligencia artificial
+Payara Server 7.2026.12 y el proyecto se compilan y ejecutan con **JDK 21**
+(`C:\Program Files\Java\jdk-21.0.12.1`). No se debe iniciar con JDK 17: el servidor está
+compilado para Java 21 (versión de clase 65.0) y falla con `UnsupportedClassVersionError`.
+El `pom.xml` fija `maven.compiler.release = 21`.
 
-Está declarado en `docs/DECLARACION_IA.md`. En resumen: el proyecto lo desarrollé por mi cuenta y usé una herramienta de IA como apoyo puntual cuando la aplicación no quería desplegarse en Payara 7 (por conflictos de Java/JDK, registros viejos o rutas rotas en el dominio tras borrar carpetas de `applications`, errores `ELException` y recompilaciones/redespliegues) y para estudiar códigos y conceptos que no conocía a fondo. El aprendiz revisó el código, ejecutó las pruebas y puede explicar cada parte con sus propias palabras.
+En PowerShell, configura JDK 21 y compila:
+
+```powershell
+$env:JAVA_HOME = "C:\Program Files\Java\jdk-21.0.12.1"
+$env:Path = "$env:JAVA_HOME\bin;$env:Path"
+cd C:\dev\inventario-personal
+mvn clean package
+```
+
+Antes de arrancar Payara, verifica si los puertos 8080 y 4848 ya están en escucha:
+
+```powershell
+Get-NetTCPConnection -LocalPort 8080,4848 -State Listen -ErrorAction SilentlyContinue | Select-Object LocalAddress, LocalPort, State, OwningProcess
+```
+
+**Si ambos puertos muestran un proceso en `Listen`**, el dominio ya está arrancado: omite
+`start-domain domain1` y pasa directamente al despliegue. Si aún no lo hiciste, configura
+JDK 21 en esa misma sesión antes de usar `asadmin`.
+
+**Si no hay filas**, configura JDK 21 y arranca `domain1`:
+
+```powershell
+$env:JAVA_HOME = "C:\Program Files\Java\jdk-21.0.12.1"
+$env:Path = "$env:JAVA_HOME\bin;$env:Path"
+& "C:\payara-7.2026.12\payara7\glassfish\bin\asadmin.bat" start-domain domain1
+```
+
+Confirma que quedó arriba con `asadmin.bat list-domains` (debe responder `domain1 running`).
+Si aparece `java.net.BindException` en `/0.0.0.0:8080`, el puerto sigue ocupado por otra
+instancia y hay que liberarlo antes de repetir el arranque.
+
+Si `asadmin` responde `No response from the Domain Administration Server (domain1) after 600
+seconds`, normalmente quedó una instancia anterior ocupando 8080/4848 o el arranque falló por
+el `BindException`. En ese caso:
+
+1. Intenta detener el dominio con `asadmin.bat stop-domain domain1`.
+2. Si el archivo `pid` está desactualizado y 8080/4848 siguen en `Listen`, identifica el PID y
+   ejecuta `Stop-Process -Id <PID> -Force`.
+3. Vuelve a intentar `start-domain domain1`.
+4. Si vuelve a fallar, revisa las últimas 30 líneas del log:
+
+```powershell
+Get-Content "C:\payara-7.2026.12\payara7\glassfish\domains\domain1\logs\server.log" -Tail 30
+```
+
+`list-domains` puede decir `not running` si el archivo `pid` está desactualizado, así que la
+comprobación real son los puertos y el log.
+
+## 8. Uso de IA
+
+Está declarado en `docs/DECLARACION_IA.md`. En resumen: el proyecto lo desarrollé por mi cuenta,
+aunque las herramientas y el flujo de despliegue eran nuevos para mí. Usé la IA para construir
+el paso a paso del despliegue, entender conceptos y configuraciones que no conocía a fondo y
+lograr desplegar en Payara Server 7.2026.12 con MySQL 8.0. En una etapa posterior, cuando Payara
+no quería iniciar, OpenCode me ayudó a diagnosticar y resolver conflictos del entorno (JDK 21
+frente a JDK 17, procesos anteriores ocupando 8080/4848 con `pid` desactualizado,
+`BindException`, tiempos de espera de `asadmin`) y a ordenar la documentación. La IA fue apoyo de
+aprendizaje y resolución de bloqueos, sin restar autoría al desarrollo. El aprendiz revisó el
+código, ejecutó las pruebas y puede explicar cada parte con sus propias palabras.
