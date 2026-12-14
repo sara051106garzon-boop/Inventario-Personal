@@ -1,0 +1,268 @@
+﻿<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:p="http://primefaces.org/ui">
+
+<h:head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>Inventario de Personal</title>
+    <h:outputStylesheet name="css/estilos.css"/>
+    <h:outputScript name="js/app.js" target="head"/>
+</h:head>
+
+<h:body>
+
+    <header class="encabezado">
+        <div class="contenedor">
+            <h1><i class="pi pi-users"></i> Inventario de Personal</h1>
+            <p>Gestión de las personas que laboran en la empresa</p>
+        </div>
+    </header>
+
+    <main class="contenedor">
+
+        <h:form id="formPrincipal" enctype="multipart/form-data">
+
+            <p:messages id="mensajes" showDetail="true" closable="true" redisplay="false" globalOnly="true"/>
+
+            <p:panel header="#{personaBean.tituloFormulario}" styleClass="panel-formulario">
+                <div class="formulario">
+
+                    <div class="campo">
+                        <p:outputLabel for="nombres" value="Nombres"/>
+                        <p:inputText id="nombres" value="#{personaBean.personaActual.nombres}"
+                                     required="true" requiredMessage="Los nombres son obligatorios."
+                                     maxlength="100" styleClass="entrada"/>
+                        <p:message for="nombres"/>
+                    </div>
+
+                    <div class="campo">
+                        <p:outputLabel for="apellidos" value="Apellidos"/>
+                        <p:inputText id="apellidos" value="#{personaBean.personaActual.apellidos}"
+                                     required="true" requiredMessage="Los apellidos son obligatorios."
+                                     maxlength="100" styleClass="entrada"/>
+                        <p:message for="apellidos"/>
+                    </div>
+
+                    <div class="campo">
+                        <p:outputLabel for="identificacion" value="Identificación"/>
+                        <p:inputText id="identificacion" value="#{personaBean.personaActual.identificacion}"
+                                     required="true" requiredMessage="La identificación es obligatoria."
+                                     maxlength="20" styleClass="entrada">
+                            <f:validateLength minimum="5" maximum="20"/>
+                            <f:validateRegex pattern="[0-9A-Za-z]+"/>
+                        </p:inputText>
+                        <p:message for="identificacion"/>
+                        <small>Entre 5 y 20 caracteres. Solo letras y números.</small>
+                    </div>
+
+                    <div class="campo">
+                        <p:outputLabel for="fechaNacimiento" value="Fecha de nacimiento"/>
+                        <p:datePicker id="fechaNacimiento"
+                                      value="#{personaBean.personaActual.fechaNacimiento}"
+                                      pattern="dd/MM/yyyy"
+                                      required="true"
+                                      requiredMessage="La fecha de nacimiento es obligatoria."
+                                      showButtonBar="true"
+                                      navigator="true"
+                                      styleClass="entrada"/>
+                        <p:message for="fechaNacimiento"/>
+                    </div>
+
+                    <div class="campo">
+                        <p:outputLabel for="ciudad" value="Ciudad"/>
+                        <p:selectOneMenu id="ciudad" value="#{personaBean.personaActual.ciudad}"
+                                         required="true" requiredMessage="Debes seleccionar una ciudad."
+                                         styleClass="entrada">
+                            <f:selectItem itemLabel="Selecciona una ciudad" itemValue="#{null}" noSelectionOption="true"/>
+                            <f:selectItems value="#{personaBean.ciudades}" var="c"
+                                           itemLabel="#{c.nombre}" itemValue="#{c}"/>
+                        </p:selectOneMenu>
+                        <p:message for="ciudad"/>
+                    </div>
+
+                    <div class="campo">
+                        <p:outputLabel for="estado" value="Estado"/>
+                        <p:selectOneMenu id="estado" value="#{personaBean.personaActual.estado}"
+                                         required="true" requiredMessage="Debes seleccionar un estado."
+                                         styleClass="entrada">
+                            <f:selectItems value="#{personaBean.estados}" var="e"
+                                           itemLabel="#{e.etiqueta}" itemValue="#{e}"/>
+                        </p:selectOneMenu>
+                        <p:message for="estado"/>
+                    </div>
+
+                    <div class="campo campo-completo">
+                        <p:outputLabel for="foto" value="Foto (opcional)"/>
+                        <h:inputFile id="foto" value="#{personaBean.fotoSubida}" styleClass="entrada-archivo"/>
+                        <p:message for="foto"/>
+                        <small>Imagen JPG o PNG de máximo 2 MB.
+                            <h:outputText value=" Si no seleccionas una nueva, se conserva la foto actual."
+                                          rendered="#{personaBean.modoEdicion and not empty personaBean.personaActual.foto}"/>
+                        </small>
+                    </div>
+
+                </div>
+
+                <div class="botones-formulario">
+                    <p:commandButton value="#{personaBean.modoEdicion ? 'Actualizar' : 'Guardar'}"
+                                     action="#{personaBean.guardar}"
+                                     process="@form" update="@form"
+                                     icon="pi pi-save" styleClass="boton-principal"/>
+
+                    <p:commandButton value="Limpiar"
+                                     action="#{personaBean.nuevaPersona}"
+                                     process="@this" update="@form"
+                                     icon="pi pi-refresh" styleClass="boton-secundario"/>
+                </div>
+            </p:panel>
+
+            <p:panel header="Lista de personas" styleClass="panel-tabla">
+
+                <div class="barra-filtros">
+                    <span class="etiqueta-filtro">Filtrar por estado:</span>
+
+                    <p:selectOneMenu value="#{personaBean.filtroEstado}" styleClass="filtro-estado">
+                        <f:selectItem itemLabel="Todas" itemValue="#{null}"/>
+                        <f:selectItems value="#{personaBean.estados}" var="e"
+                                       itemLabel="#{e.etiqueta}" itemValue="#{e}"/>
+                        <p:ajax listener="#{personaBean.cambiarFiltro}" update="tablaPersonas contador"/>
+                    </p:selectOneMenu>
+
+                    <h:outputText id="contador" value="Total: #{personaBean.personas.size()}"
+                                  styleClass="contador"/>
+                </div>
+
+                <p:dataTable id="tablaPersonas"
+                             value="#{personaBean.personas}"
+                             var="p"
+                             emptyMessage="No hay personas para mostrar."
+                             styleClass="tabla-personas"
+                             responsiveLayout="scroll"
+                             tableStyle="min-width: 980px">
+
+                    <p:column headerText="Nombres" sortBy="#{p.nombres}">
+                        <h:outputText value="#{p.nombres}"/>
+                    </p:column>
+
+                    <p:column headerText="Apellidos" sortBy="#{p.apellidos}">
+                        <h:outputText value="#{p.apellidos}"/>
+                    </p:column>
+
+                    <p:column headerText="Identificación" sortBy="#{p.identificacion}">
+                        <h:outputText value="#{p.identificacion}"/>
+                    </p:column>
+
+                    <p:column headerText="Fecha nacimiento">
+                        <h:outputText value="#{p.fechaNacimientoTexto}"/>
+                    </p:column>
+
+                    <p:column headerText="Ciudad" sortBy="#{p.ciudad}">
+                        <h:outputText value="#{p.ciudad.nombre}"/>
+                    </p:column>
+
+                    <p:column headerText="Estado">
+                        <p:tag value="#{p.estado.etiqueta}" severity="#{p.estado.severidad}"/>
+                    </p:column>
+
+                    <p:column headerText="Acciones" styleClass="columna-acciones">
+                        <p:commandButton value="Ver" icon="pi pi-eye"
+                                         title="Visualizar los datos de la persona"
+                                         action="#{personaBean.ver(p)}"
+                                         process="@this" update=":formPrincipal:dialogoVer"
+                                         oncomplete="PF('dialogoVer').show()"
+                                         styleClass="boton-accion boton-ver"/>
+
+                        <p:commandButton value="Editar" icon="pi pi-pencil"
+                                         title="Editar la persona en el formulario"
+                                         action="#{personaBean.prepararEdicion(p)}"
+                                         process="@this" update="@form"
+                                         oncomplete="irAlFormulario()"
+                                         styleClass="boton-accion boton-editar"/>
+
+                        <p:commandButton value="#{p.estado.etiqueta eq 'Activa' ? 'Inactivar' : 'Activar'}"
+                                         icon="#{p.estado.etiqueta eq 'Activa' ? 'pi pi-ban' : 'pi pi-check'}"
+                                         title="Cambiar el estado de la persona"
+                                         action="#{personaBean.cambiarEstado(p)}"
+                                         process="@this" update="@form"
+                                         styleClass="boton-accion boton-estado"/>
+
+                        <p:commandButton value="Eliminar" icon="pi pi-trash"
+                                         title="Eliminar la persona"
+                                         action="#{personaBean.eliminar(p)}"
+                                         process="@this" update="@form"
+                                         styleClass="boton-accion boton-eliminar">
+                            <p:confirm header="Confirmar eliminación"
+                                       message="¿Seguro que deseas eliminar a #{p.nombreCompleto}?"
+                                       icon="pi pi-exclamation-triangle"/>
+                        </p:commandButton>
+                    </p:column>
+                </p:dataTable>
+            </p:panel>
+
+            <!-- Ventana para visualizar los datos de una persona -->
+            <p:dialog id="dialogoVer"
+                      widgetVar="dialogoVer"
+                      header="Datos de la persona"
+                      modal="true"
+                      resizable="false"
+                      draggable="false"
+                      width="540"
+                      styleClass="dialogo-ver">
+
+                <h:panelGroup rendered="#{personaBean.personaSeleccionada != null}">
+                    <div class="detalle-persona">
+
+                        <div class="detalle-foto">
+                            <h:panelGroup rendered="#{not empty personaBean.personaSeleccionada.foto}">
+                                <img src="#{request.contextPath}/foto?id=#{personaBean.personaSeleccionada.id}"
+                                     alt="Foto de #{personaBean.personaSeleccionada.nombreCompleto}"
+                                     class="foto-grande"/>
+                            </h:panelGroup>
+                            <h:panelGroup rendered="#{empty personaBean.personaSeleccionada.foto}">
+                                <div class="foto-vacia"><i class="pi pi-user"></i></div>
+                            </h:panelGroup>
+                            <p:tag value="#{personaBean.personaSeleccionada.estado.etiqueta}"
+                                   severity="#{personaBean.personaSeleccionada.estado.severidad}"/>
+                        </div>
+
+                        <div class="detalle-datos">
+                            <p><strong>Nombres:</strong>
+                                <h:outputText value="#{personaBean.personaSeleccionada.nombres}"/></p>
+                            <p><strong>Apellidos:</strong>
+                                <h:outputText value="#{personaBean.personaSeleccionada.apellidos}"/></p>
+                            <p><strong>Identificación:</strong>
+                                <h:outputText value="#{personaBean.personaSeleccionada.identificacion}"/></p>
+                            <p><strong>Fecha de nacimiento:</strong>
+                                <h:outputText value="#{personaBean.personaSeleccionada.fechaNacimientoTexto}"/></p>
+                            <p><strong>Ciudad:</strong>
+                                <h:outputText value="#{personaBean.personaSeleccionada.ciudad.nombre}"/></p>
+                            <p><strong>Estado:</strong>
+                                <h:outputText value="#{personaBean.personaSeleccionada.estado.etiqueta}"/></p>
+                        </div>
+                    </div>
+                </h:panelGroup>
+            </p:dialog>
+
+            <!-- Confirmación antes de eliminar -->
+            <p:confirmDialog global="true" showEffect="fade" hideEffect="fade"
+                             responsive="true" width="420">
+                <p:commandButton value="Sí, eliminar" type="button"
+                                 styleClass="ui-confirmdialog-yes" icon="pi pi-check"/>
+                <p:commandButton value="Cancelar" type="button"
+                                 styleClass="ui-confirmdialog-no" icon="pi pi-times"/>
+            </p:confirmDialog>
+
+        </h:form>
+    </main>
+
+    <footer class="pie">
+        <div class="contenedor">
+            Inventario de Personal · Prueba técnica de desarrollo · JSF + PrimeFaces + JPA/Hibernate + MySQL
+        </div>
+    </footer>
+
+</h:body>
+</html>

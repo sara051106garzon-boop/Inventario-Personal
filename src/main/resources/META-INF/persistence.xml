@@ -1,0 +1,34 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<persistence xmlns="https://jakarta.ee/xml/ns/persistence"
+             xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+             xsi:schemaLocation="https://jakarta.ee/xml/ns/persistence https://jakarta.ee/xml/ns/persistence/persistence_3_0.xsd"
+             version="3.0">
+
+  <persistence-unit name="inventarioPersonalPU" transaction-type="RESOURCE_LOCAL">
+
+    <!-- Hibernate es el proveedor de JPA de la aplicación -->
+    <provider>org.hibernate.jpa.HibernatePersistenceProvider</provider>
+
+    <class>com.inventariopersonal.model.Persona</class>
+
+    <properties>
+      <property name="jakarta.persistence.jdbc.driver" value="com.mysql.cj.jdbc.Driver"/>
+      <property name="jakarta.persistence.jdbc.url"
+                value="jdbc:mysql://localhost:3306/inventario_personal?useSSL=false&amp;allowPublicKeyRetrieval=true&amp;serverTimezone=America/Bogota&amp;characterEncoding=UTF-8"/>
+      <property name="jakarta.persistence.jdbc.user" value="root"/>
+      <property name="jakarta.persistence.jdbc.password" value="sena"/>
+
+      <property name="hibernate.show_sql" value="true"/>
+      <property name="hibernate.format_sql" value="true"/>
+      <property name="hibernate.hbm2ddl.auto" value="none"/>
+
+      <!--
+        La aplicación no usa mejora de bytecode de Hibernate.
+        Se desactiva para evitar un conflicto de classloader con Payara.
+      -->
+      <property name="hibernate.enhancer.enableDirtyTracking" value="false"/>
+      <property name="hibernate.enhancer.enableLazyInitialization" value="false"/>
+      <property name="hibernate.enhancer.enableAssociationManagement" value="false"/>
+    </properties>
+  </persistence-unit>
+</persistence>

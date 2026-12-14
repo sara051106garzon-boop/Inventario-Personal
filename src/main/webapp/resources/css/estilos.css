@@ -1,0 +1,304 @@
+/* Estilos propios de la aplicación */
+
+:root {
+    --azul: #1d4ed8;
+    --azul-oscuro: #1e3a8a;
+    --fondo: #eef2f7;
+    --texto: #1f2937;
+    --texto-suave: #6b7280;
+    --borde: #dbe3ee;
+    --blanco: #ffffff;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: "Segoe UI", Arial, sans-serif;
+    background: var(--fondo);
+    color: var(--texto);
+}
+
+.contenedor {
+    width: 100%;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 20px;
+}
+
+.encabezado {
+    background: linear-gradient(135deg, var(--azul-oscuro), var(--azul));
+    color: var(--blanco);
+    padding: 26px 0 22px;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.25);
+}
+
+.encabezado h1 {
+    margin: 0;
+    font-size: 1.7rem;
+    font-weight: 600;
+}
+
+.encabezado h1 i {
+    margin-right: 8px;
+}
+
+.encabezado p {
+    margin: 6px 0 0;
+    opacity: 0.9;
+}
+
+main.contenedor {
+    padding-top: 24px;
+    padding-bottom: 24px;
+}
+
+/* ---------- Paneles ---------- */
+
+.panel-formulario,
+.panel-tabla {
+    margin-bottom: 22px;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 1px 4px rgba(15, 23, 42, 0.12);
+    transition: box-shadow 0.3s ease;
+}
+
+.panel-formulario.resaltado {
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.45);
+}
+
+.panel-formulario .ui-panel-titlebar,
+.panel-tabla .ui-panel-titlebar {
+    background: var(--blanco);
+    border-bottom: 1px solid var(--borde);
+    color: var(--azul-oscuro);
+    font-weight: 600;
+}
+
+/* ---------- Formulario ---------- */
+
+.formulario {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px 24px;
+}
+
+.campo {
+    display: flex;
+    flex-direction: column;
+}
+
+.campo-completo {
+    grid-column: 1 / -1;
+}
+
+.campo label {
+    margin-bottom: 6px;
+    font-weight: 600;
+    color: #374151;
+}
+
+.campo small {
+    margin-top: 4px;
+    color: var(--texto-suave);
+    font-size: 0.78rem;
+}
+
+.campo .ui-inputfield,
+.campo .ui-selectonemenu {
+    width: 100%;
+}
+
+.entrada-archivo {
+    width: 100%;
+    padding: 6px;
+    background: #f9fafb;
+    border: 1px dashed #9ca3af;
+    border-radius: 6px;
+}
+
+.ui-message,
+.ui-messages {
+    font-size: 0.82rem;
+}
+
+.botones-formulario {
+    margin-top: 20px;
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.boton-principal.ui-button {
+    background: var(--azul);
+    border-color: var(--azul);
+}
+
+.boton-principal.ui-button:hover {
+    background: var(--azul-oscuro);
+    border-color: var(--azul-oscuro);
+}
+
+.boton-secundario.ui-button {
+    background: var(--blanco);
+    color: var(--azul);
+    border: 1px solid var(--azul);
+}
+
+.boton-secundario.ui-button:hover {
+    background: #eff6ff;
+}
+
+/* ---------- Barra de filtros ---------- */
+
+.barra-filtros {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+}
+
+.etiqueta-filtro {
+    font-weight: 600;
+    color: #374151;
+}
+
+.filtro-estado.ui-selectonemenu {
+    min-width: 140px;
+}
+
+.contador {
+    margin-left: auto;
+    color: var(--texto-suave);
+    font-size: 0.9rem;
+}
+
+/* ---------- Tabla ---------- */
+
+.tabla-personas .ui-datatable-tablewrapper table thead th {
+    background: #f1f5f9;
+    color: #334155;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.tabla-personas .ui-datatable-tablewrapper table tbody td {
+    white-space: nowrap;
+}
+
+.tabla-personas .ui-datatable-tbody > tr:hover {
+    background: #f8fafc;
+}
+
+.columna-acciones {
+    width: 340px;
+    white-space: nowrap;
+}
+
+.boton-accion.ui-button {
+    font-size: 0.78rem;
+    padding: 0.3rem 0.5rem;
+    margin: 2px;
+}
+
+.boton-ver.ui-button {
+    background: #0ea5e9;
+    border-color: #0ea5e9;
+}
+
+.boton-editar.ui-button {
+    background: #f59e0b;
+    border-color: #f59e0b;
+}
+
+.boton-estado.ui-button {
+    background: #64748b;
+    border-color: #64748b;
+}
+
+.boton-eliminar.ui-button {
+    background: #dc2626;
+    border-color: #dc2626;
+}
+
+/* ---------- Ventana de detalle ---------- */
+
+.detalle-persona {
+    display: flex;
+    gap: 20px;
+    align-items: flex-start;
+}
+
+.detalle-foto {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    min-width: 130px;
+}
+
+.foto-grande {
+    width: 120px;
+    height: 120px;
+    border-radius: 12px;
+    object-fit: cover;
+    border: 3px solid var(--borde);
+}
+
+.foto-vacia {
+    width: 120px;
+    height: 120px;
+    border-radius: 12px;
+    background: #f1f5f9;
+    border: 3px solid var(--borde);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2.6rem;
+    color: #94a3b8;
+}
+
+.detalle-datos p {
+    margin: 0 0 8px;
+    line-height: 1.4;
+}
+
+.detalle-datos strong {
+    color: #374151;
+    margin-right: 4px;
+}
+
+/* ---------- Pie ---------- */
+
+.pie {
+    padding: 16px 0;
+    color: var(--texto-suave);
+    font-size: 0.82rem;
+    text-align: center;
+}
+
+/* ---------- Pantallas pequeñas ---------- */
+
+@media (max-width: 760px) {
+    .formulario {
+        grid-template-columns: 1fr;
+    }
+
+    .columna-acciones {
+        width: auto;
+    }
+
+    .detalle-persona {
+        flex-direction: column;
+        align-items: center;
+    }
+
+    .contador {
+        margin-left: 0;
+        width: 100%;
+    }
+}
