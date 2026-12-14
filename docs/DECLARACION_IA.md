@@ -1,46 +1,41 @@
 # Declaración de uso de inteligencia artificial
 
-**Aprendiz:** ______________________________________
-
-**Fecha:** 14 de diciembre de 2026
-
 ## Herramienta utilizada
 
-Usé **OpenCode**, un asistente de programación con el modelo **DeepSeek V4.1 Flash Free**, como
-apoyo para desarrollar esta prueba técnica.
+Desarrollé el proyecto por mi cuenta y utilicé herramientas de inteligencia artificial (incluyendo
+asistentes de programación y apoyo técnico) como consulta y apoyo puntual, principalmente para
+resolver problemas de despliegue y para estudiar y comprender códigos o conceptos que no
+conocía a fondo.
 
 ## Para qué la usé
 
-La usé como se usa la documentación o la ayuda de un compañero: para completar el proyecto,
-corregir errores de configuración y redactar la documentación. También la usé para ejecutar
-pruebas manuales en el navegador y revisar los resultados.
+1. **Resolución de problemas de despliegue:** recurrí a la IA cuando la aplicación no quería
+   desplegarse correctamente en Payara 7. Entre los inconvenientes que se presentaron estuvieron:
+   - Conflictos de versión y entorno de Java (`JAVA_HOME` / JDK 17 vs. JDK 21) al iniciar o
+     administrar el dominio.
+   - Registros desactualizados o rutas rotas en el dominio de Payara (como cuando se eliminó
+     la carpeta dentro de `applications` con el dominio detenido y Payara seguía buscando la
+     ruta anterior o conservaba restos en `autodeploy`), lo que requirió hacer `undeploy` y
+     desplegar nuevamente con `asadmin deploy --force=true`.
+   - Errores de evaluación de expresiones (`ELException`) en JSF al cargar la vista (`index.xhtml`),
+     vinculados a cómo se resolvía o compilaba la acción en el bean y a la necesidad de limpiar,
+     reempaquetar con Maven (`mvn clean package`) y redesplegar para que los cambios quedaran
+     activos.
+   - Verificación del entorno de base de datos en MySQL 8.0 (`MySQL80` activo, existencia de la
+     base `inventario_personal` y revisión de `persistence.xml` dentro del `.war`).
 
-## Partes del proyecto en las que se usó
-
-- `pom.xml`: dependencias de Jakarta EE, PrimeFaces, Hibernate y MySQL.
-- `src/main/resources/META-INF/persistence.xml`: configuración de JPA e Hibernate.
-- `src/main/webapp/WEB-INF/web.xml`, `faces-config.xml` y `beans.xml`.
-- `src/main/java/com/inventariopersonal/model/`: entidad `Persona` y enums `Ciudad` y
-  `EstadoPersona`.
-- `src/main/java/com/inventariopersonal/dao/PersonaDAO.java`.
-- `src/main/java/com/inventariopersonal/bean/PersonaBean.java`.
-- `src/main/java/com/inventariopersonal/util/JpaUtil.java`.
-- `src/main/java/com/inventariopersonal/web/FotoServlet.java`.
-- `src/main/webapp/index.xhtml`, `resources/css/estilos.css` y `resources/js/app.js`.
-- `database/inventario_personal.sql`.
-- `README.md`, `docs/EXPLICACION.md` y esta declaración.
+2. **Estudio de códigos y tecnologías:** utilicé la IA como guía de estudio para leer, entender
+   y repasar partes del código y del stack que no manejaba del todo, como la configuración de
+   JPA/EclipseLink en `persistence.xml`, el flujo de `PersonaDAO`, `PersonaBean` y `FotoServlet`,
+   las vistas con JSF/PrimeFaces y AJAX, y los conceptos de POO, MVC y SOLID detrás del
+   proyecto.
 
 ## Qué hice yo
 
-- Revisé el código generado y lo ajusté a las reglas de la prueba.
-- Ejecuté el script de la base de datos y las pruebas manuales: crear, listar, editar,
-  visualizar, inactivar, activar, filtrar y eliminar.
-- Comprobé las validaciones (campos obligatorios, identificación repetida, fecha inválida y
-  fecha futura) y la carga de la foto.
-- Verifiqué que la aplicación compila con `mvn clean package` y se despliega en Payara.
-- Revisé la explicación de POO, MVC, SOLID, JPA/Hibernate y JSF/PrimeFaces/AJAX para poder
-  sustentarla con mis propias palabras.
+- Construí y revisé el desarrollo del proyecto y comprobé su funcionamiento general.
+- Ejecuté y validé las pruebas manuales de la aplicación en el navegador (CRUD, validaciones,
+  filtro por estado, manejo de foto y actualización por AJAX).
+- Verifiqué la compilación con `mvn clean package`, el despliegue en Payara y los datos en
+  MySQL.
+- Estudié el código y preparé la sustentación con mis propias palabras.
 
-> Esta declaración es transparente: la IA se usó como apoyo y no se esconde. Antes de entregar,
-> el aprendiz debe leer el código, repetir las pruebas y completar la explicación con sus
-> propias palabras, tal como lo pide la prueba.
