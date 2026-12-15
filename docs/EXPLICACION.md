@@ -113,6 +113,13 @@ La ventana de visualización se abre después del AJAX con
 `oncomplete="PF('dialogoVer').show()"`. El JavaScript propio (`irAlFormulario()`) solo hace un
 detalle que PrimeFaces no resuelve: llevar al usuario al formulario cuando edita.
 
+La foto se sube con `<h:inputFile>` dentro de un formulario con
+`enctype="multipart/form-data"`. El bean recibe el archivo como `Part`, revisa el tamaño
+(máximo 2 MB), la extensión (`.jpg`, `.jpeg` o `.png`) y la firma real de la imagen antes de
+guardar los bytes en el campo `LONGBLOB`. Si algo no cumple, muestra un mensaje claro y no
+guarda la persona. Así se aceptan los `.jpeg` típicos de WhatsApp y no se confía solo en el
+tipo que informa el navegador.
+
 ## 6. Decisiones propias
 
 **Decisión:** hice la identificación única. En MySQL puse una restricción `UNIQUE` y en el bean
@@ -192,11 +199,13 @@ comprobación real son los puertos y el log.
 ## 8. Uso de IA
 
 Está declarado en `docs/DECLARACION_IA.md`. En resumen: el proyecto lo desarrollé por mi cuenta,
-aunque las herramientas y el flujo de despliegue eran nuevos para mí. Usé la IA para construir
-el paso a paso del despliegue, entender conceptos y configuraciones que no conocía a fondo y
-lograr desplegar en Payara Server 7.2026.12 con MySQL 8.0. En una etapa posterior, cuando Payara
-no quería iniciar, OpenCode me ayudó a diagnosticar y resolver conflictos del entorno (JDK 21
-frente a JDK 17, procesos anteriores ocupando 8080/4848 con `pid` desactualizado,
-`BindException`, tiempos de espera de `asadmin`) y a ordenar la documentación. La IA fue apoyo de
-aprendizaje y resolución de bloqueos, sin restar autoría al desarrollo. El aprendiz revisó el
-código, ejecutó las pruebas y puede explicar cada parte con sus propias palabras.
+pero Jakarta EE, JSF, PrimeFaces, JPA y Payara Server eran herramientas totalmente nuevas para mí;
+antes había trabajado con otras tecnologías, pero no con este stack. Por eso usé bastante la IA
+como apoyo para iniciar y desarrollar la aplicación, entender cómo se integran sus piezas y
+construir el paso a paso del despliegue. También me ayudó a diagnosticar y resolver problemas
+del entorno (JDK 21 frente a JDK 17, procesos anteriores ocupando 8080/4848 con `pid`
+desactualizado, `BindException`, tiempos de espera de `asadmin`) y, cuando la aplicación no
+guardaba los datos al subir una foto, a revisar el flujo `multipart`, el bean, la entidad y la
+base de datos hasta corregirlo y mostrar mensajes claros. La IA fue apoyo de aprendizaje y
+resolución de bloqueos, sin restar autoría al desarrollo. El aprendiz revisó el código, ejecutó
+las pruebas y puede explicar cada parte con sus propias palabras.

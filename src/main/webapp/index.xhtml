@@ -96,9 +96,12 @@
 
                     <div class="campo campo-completo">
                         <p:outputLabel for="foto" value="Foto (opcional)"/>
-                        <h:inputFile id="foto" value="#{personaBean.fotoSubida}" styleClass="entrada-archivo"/>
+                        <h:inputFile id="foto" value="#{personaBean.fotoSubida}"
+                                     accept=".jpg,.jpeg,.png,image/jpeg,image/png"
+                                     onchange="validarArchivoFoto(this)"
+                                     styleClass="entrada-archivo"/>
                         <p:message for="foto"/>
-                        <small>Imagen JPG o PNG de máximo 2 MB.
+                        <small>Imagen JPG, JPEG o PNG de máximo 2 MB.
                             <h:outputText value=" Si no seleccionas una nueva, se conserva la foto actual."
                                           rendered="#{personaBean.modoEdicion and not empty personaBean.personaActual.foto}"/>
                         </small>

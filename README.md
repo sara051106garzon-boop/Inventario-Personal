@@ -29,7 +29,9 @@ MySQL 8, HTML, CSS y JavaScript**.
 
 ### Nivel opcional
 
-- Foto como anexo opcional (JPG o PNG, máximo 2 MB), guardada en la base de datos.
+- Foto como anexo opcional (JPG, JPEG o PNG, máximo 2 MB), guardada en la base de datos.
+  Se valida la extensión, el tamaño y la firma real del archivo; si no cumple, se muestra
+  un mensaje claro y no se guarda la persona.
 - Filtro por estado: Todas, Activa o Inactiva.
 - Estilos propios con CSS y una función de JavaScript.
 
@@ -260,9 +262,12 @@ http://localhost:8080/inventario-personal/
 Todas estas pruebas se ejecutaron en el navegador con la aplicación desplegada:
 
 - [x] La página principal abre con la lista de 6 personas y los acentos correctos.
-- [x] Crear una persona con foto: se guarda en MySQL (`LENGTH(foto) = 3053`).
-- [x] La foto de esa persona de prueba se sirve desde `/foto?id=7` con tipo `image/png`.
+- [x] Crear una persona con foto JPG: se guarda en MySQL y se sirve desde `/foto?id=...`.
+- [x] Crear y editar con una foto `.jpeg` (nombre típico de WhatsApp): se acepta y se guarda.
+- [x] La foto se sirve con el tipo correcto (`image/jpeg` o `image/png`).
 - [x] Editar una persona sin seleccionar otra foto: la foto anterior se conserva.
+- [x] Subir un archivo de más de 2 MB: se muestra el mensaje de tamaño y no se guarda.
+- [x] Subir un archivo que no es JPG/JPEG/PNG: se muestra el mensaje de formato y no se guarda.
 - [x] Visualizar: el diálogo muestra los datos y la foto.
 - [x] Inactivar y activar: el estado cambia y el botón cambia de texto.
 - [x] Filtrar por estado: con la persona de prueba había 4 activas, 3 inactivas y 7 en total,
@@ -287,7 +292,8 @@ Todas estas pruebas se ejecutaron en el navegador con la aplicación desplegada:
    que un número y la base también tiene una restricción `CHECK`.
 4. **Foto en la base de datos.** Se guarda como `LONGBLOB` para que el respaldo de MySQL incluya
    todo. Se limita a 2 MB porque es un MVP; para muchas fotos sería mejor el sistema de archivos
-   o un servicio de almacenamiento.
+   o un servicio de almacenamiento. Se aceptan `.jpg`, `.jpeg` y `.png`; se valida el tamaño, la
+   extensión y la firma real del archivo, y se muestra un mensaje claro cuando algo no cumple.
 5. **Validación en dos lugares.** JSF valida en el formulario (`required`, `validateLength`,
    `validateRegex` y `p:datePicker`) y la entidad tiene anotaciones de Bean Validation
    (`@NotNull`, `@Size`, `@Past`, `@Pattern`).
@@ -320,14 +326,16 @@ Son mejoras que no hacían parte del mínimo solicitado:
 ## 9. Uso de inteligencia artificial
 
 Está declarado en `docs/DECLARACION_IA.md`. En resumen: el proyecto lo desarrollé por mi cuenta,
-pero las herramientas y el flujo de despliegue eran nuevos para mí, así que me apoyé en la IA
-para construir el paso a paso del despliegue y entender conceptos y configuraciones que no
-conocía a fondo hasta lograr desplegar en Payara Server 7.2026.12 con MySQL 8.0. En una etapa
-posterior, cuando Payara no quería iniciar, OpenCode me ayudó a diagnosticar y resolver
-conflictos del entorno (JDK 21 frente a JDK 17, procesos anteriores ocupando los puertos
-8080/4848 con archivos `pid` desactualizados, `BindException`, tiempos de espera de `asadmin`),
-además de actualizar y ordenar la documentación del proyecto. La IA fue apoyo de aprendizaje y
-resolución de bloqueos, sin restar autoría al desarrollo de la aplicación.
+pero Jakarta EE, JSF, PrimeFaces, JPA y Payara Server eran herramientas totalmente nuevas para
+mí. Aunque antes había trabajado y desplegado con otras tecnologías, este stack no lo conocía,
+así que utilicé bastante la IA como apoyo para iniciar y desarrollar la aplicación, entender
+cómo se integraban sus piezas y construir el paso a paso del despliegue. También me ayudó cuando
+Payara no quería iniciar (JDK 21 frente a JDK 17, procesos anteriores ocupando los puertos
+8080/4848 con archivos `pid` desactualizados, `BindException`, tiempos de espera de `asadmin`) y
+cuando la aplicación no guardaba los datos al subir una foto. En ese último caso revisamos el
+formulario `multipart`, el bean, la entidad y la base de datos, y corregimos la validación de
+formato/tamaño y los mensajes de error. La IA fue apoyo de aprendizaje y resolución de bloqueos,
+sin restar autoría al desarrollo de la aplicación.
 
 ## 10. Explicación con palabras propias
 
@@ -345,6 +353,9 @@ propias, con ejemplos tomados de este proyecto.
 | La tabla no existe | Ejecutar el script SQL; Hibernate no crea el esquema. |
 | `ClassCircularityError` con Hibernate | Mantener las propiedades `hibernate.enhancer.enable*` en `false`. |
 | La foto da error `Data too long for column 'foto'` | Verificar que la columna sea `LONGBLOB` y que `hbm2ddl.auto` sea `none`. |
+| `La foto supera el tamaño máximo de 2 MB` | La imagen es más pesada de lo permitido. Reducirla o comprimirla antes de subirla. |
+| `El archivo debe ser una imagen JPG, JPEG o PNG` | El archivo no tiene una extensión o un tipo de imagen permitido. Convertirlo a JPG, JPEG o PNG. |
+| `El archivo seleccionado no es una imagen JPG o PNG válida` | El archivo tiene extensión de imagen pero su contenido no es una imagen real (por ejemplo, un archivo renombrado). |
 | `UnsupportedClassVersionError` / `class file version 65.0` | Payara se está iniciando con un JDK anterior. Configurar `JAVA_HOME` con JDK 21 y anteponer `$env:JAVA_HOME\bin` al `Path` (ver paso 3). |
 | `java.net.BindException: Cannot bind to requested socket address /0.0.0.0:8080` | El puerto 8080 ya está en uso. Revisarlo y liberarlo con los comandos de la sección 11.1. |
 | `No response from the Domain Administration Server (domain1) after 600 seconds` | `asadmin` no pudo comunicarse con el dominio. Intentar `stop-domain domain1`; si el `pid` está desactualizado y 8080/4848 siguen en `Listen`, usar `Stop-Process -Id <PID> -Force`, reintentar `start-domain domain1` y, si vuelve a fallar, revisar las últimas 30 líneas del log (sección 11.2). |

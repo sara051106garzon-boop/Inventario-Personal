@@ -39,6 +39,10 @@ public class FotoServlet extends HttpServlet {
 
             String tipo = persona.getFotoTipo();
             response.setContentType(tipo == null || tipo.isBlank() ? "image/jpeg" : tipo);
+            // Evita que el navegador muestre una foto vieja en caché después de editarla.
+            response.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, max-age=0");
+            response.setHeader("Pragma", "no-cache");
+            response.setDateHeader("Expires", 0);
             response.setContentLength(persona.getFoto().length);
             response.getOutputStream().write(persona.getFoto());
         } catch (NumberFormatException e) {
